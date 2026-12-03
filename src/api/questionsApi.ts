@@ -8,7 +8,7 @@ import type {
   StoredQuestion,
 } from '../types'
 import { delay } from './delay'
-import { ensureUser, getDb, saveDb, userName } from './db'
+import { ensureUser, getDb, markViewed, saveDb, userName } from './db'
 import { ApiError } from './errors'
 import { requireUser } from './session'
 
@@ -89,7 +89,7 @@ export async function listQuestions(
   return { items: list.slice(start, start + pageSize), total: list.length, page, pageSize, totalPages }
 }
 
-/** GET /questions/:id */
+/** GET /questions/:id. Also adds one view the first time a question is opened in a session. */
 export async function getQuestion(id: number, signal?: AbortSignal): Promise<Question> {
   await delay(signal)
   const db = await getDb()
@@ -97,6 +97,12 @@ export async function getQuestion(id: number, signal?: AbortSignal): Promise<Que
 
   const question = db.questions.find((item) => item.id === id)
   if (!Number.isInteger(id) || !question) throw new ApiError(404, 'This question does not exist.')
+
+  // opening the details counts as a view (once per session)
+  if (markViewed(id)) {
+    question.views += 1
+    saveDb(db)
+  }
   return toQuestion(db, question, countAnswers(db))
 }
 

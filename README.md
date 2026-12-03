@@ -117,7 +117,7 @@ Page<T>  { items: T[], total, page, pageSize, totalPages }
 | Operation | Description |
 | --- | --- |
 | `GET /questions` `listQuestions(query)` | Query parameters: `q` (search in title, text, tags), `tag`, `category`, `status` (`unanswered`/`answered`/`solved`), `difficulty`, `minVotes`, `age` (`day`/`week`/`month`/`year`), `bounty=1` (open bounty only), `author`, `sort` (`newest`/`oldest`/`votes`/`views`/`answers`/`bounty`), `page`, `pageSize` (5, 10, 20, 50). Returns `Page<Question>` |
-| `GET /questions/:id` `getQuestion(id)` | One question. 404 for an unknown id |
+| `GET /questions/:id` `getQuestion(id)` | One question. 404 for an unknown id. Adds one view the first time the question is opened in a browser session (a refresh does not count again) |
 | `GET /tags` `listTags()` | All tags with their question count |
 | `POST /questions` `createQuestion(input)` | Needs login. Title 10-150 characters, details 20+, 1-5 tags, category, difficulty, bounty 0/10/25/50 (not more than your reputation) |
 | `DELETE /questions/:id` `deleteQuestion(id)` | Author only. Deletes its answers, returns an unused bounty |

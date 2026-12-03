@@ -112,3 +112,18 @@ export function ensureUser(db: Database, user: SessionUser): StoredUser {
 export function userName(db: Database, id: string): string {
   return db.users[id]?.name ?? 'deleted user'
 }
+
+// A question view is counted once per browser session, so a refresh does not add another view.
+// The list of viewed ids lives in sessionStorage (it is cleared when the tab is closed).
+const VIEWED_KEY = 'devask:viewed'
+
+export function markViewed(questionId: number): boolean {
+  try {
+    const viewed: number[] = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]')
+    if (viewed.includes(questionId)) return false
+    sessionStorage.setItem(VIEWED_KEY, JSON.stringify([...viewed, questionId]))
+    return true
+  } catch {
+    return false // storage blocked: do not count, to be safe
+  }
+}

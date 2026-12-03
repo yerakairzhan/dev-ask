@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getQuestion, listQuestions, listTags } from '../api/questionsApi'
 import { listBookmarkedQuestions } from '../api/bookmarksApi'
 import type { QuestionQuery } from '../types'
@@ -22,9 +22,15 @@ export function useQuestions(query: QuestionQuery) {
 }
 
 export function useQuestion(id: number) {
+  const queryClient = useQueryClient()
   const result = useQuery({
     queryKey: ['question', id],
-    queryFn: ({ signal }) => getQuestion(id, signal),
+    queryFn: async ({ signal }) => {
+      const question = await getQuestion(id, signal)
+      // the view count changed, so lists that were loaded before must reload when they are shown again
+      queryClient.invalidateQueries({ queryKey: ['questions'], refetchType: 'none' })
+      return question
+    },
     retry: false, // a missing question will not appear by trying again
   })
 
